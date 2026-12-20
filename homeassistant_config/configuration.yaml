@@ -2,8 +2,8 @@
 default_config:
 
 homeassistant:
-  external_url: "https://ha.home.card-vault.fr:8443"
-  internal_url: "https://ha.home.card-vault.fr:8443"
+  external_url: "https://ha.home.tabularium.fr:8443"
+  internal_url: "https://ha.home.tabularium.fr:8443"
 
 # Load frontend themes from the themes folder
 frontend:
