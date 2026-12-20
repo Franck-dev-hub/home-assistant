@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ios]
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    name: Dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Stub the gitignored config files
+        run: .github/scripts/stub-dashboard-config.sh
+
+      - name: Lint
+        run: |
+          docker build -q --target build-stage -t dashboard-lint dashboard
+          docker run --rm dashboard-lint pnpm lint
+
+      - name: Build the image
+        run: docker build -t dashboard dashboard
+
+  proxy:
+    name: Dashboard proxy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image
+        run: docker build -t dashboard-proxy dashboard-proxy
+
+      - name: Check the server syntax
+        run: docker run --rm dashboard-proxy node --check server.js
+
+  home-assistant:
+    name: Home Assistant config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The version the compose file pins, so a Renovate bump is checked against its own release.
+      - name: Check the config
+        run: |
+          image=$(docker compose --env-file .env config --images | grep '^homeassistant/home-assistant:')
+          # The themes are gitignored, but the config includes their folder.
+          mkdir -p homeassistant_config/themes
+          docker run --rm -v "$PWD/homeassistant_config:/config" "$image" \
+            python -m homeassistant --script check_config --config /config
+
+  images:
+    name: Pinned images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check every tag exists
+        run: |
+          # The locally built images have no tag, only the pulled ones do.
+          for image in $(docker compose --env-file .env config --images | grep ':'); do
+            docker manifest inspect "$image" > /dev/null || { echo "::error::${image} does not exist"; exit 1; }
+            echo "${image} ok"
+          done

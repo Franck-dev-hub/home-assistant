@@ -5,6 +5,7 @@
   "schedule": ["before 9am on monday"],
   "minimumReleaseAge": "3 days",
   "commitMessagePrefix": "[Chore]",
+  "platformAutomerge": false,
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "description": "A security fix opens at once, without waiting for Monday or for the release age.",
@@ -13,15 +14,21 @@
   },
   "packageRules": [
     {
-      "description": "No CI proves an update here, and each Home Assistant or Zigbee2MQTT release can break an integration: every pull request waits for a review.",
-      "matchPackageNames": ["*"],
-      "automerge": false
-    },
-    {
       "description": "The dashboard packages move together, one pull request for their non-major updates.",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "Dashboard non-major"
+    },
+    {
+      "description": "The CI builds and lints the dashboard and its proxy: their non-major updates merge once it passes.",
+      "matchFileNames": ["dashboard/**", "dashboard-proxy/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "A release can break an integration the config check cannot see: these always wait for a review.",
+      "matchPackageNames": ["homeassistant/home-assistant", "eclipse-mosquitto", "koenkk/zigbee2mqtt"],
+      "automerge": false
     }
   ]
 }
