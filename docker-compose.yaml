@@ -1,7 +1,7 @@
 services:
   # Smart home core - interface & automatisation
   homeassistant:
-    image: homeassistant/home-assistant:stable
+    image: homeassistant/home-assistant:2026.10.4
     container_name: homeassistant
     restart: always
     ports:
@@ -19,7 +19,7 @@ services:
 
   # Software messaging - IoT data broker (network)
   mqtt:
-    image: eclipse-mosquitto:2
+    image: eclipse-mosquitto:2.1.4-alpine
     container_name: mqtt
     restart: always
     volumes:
@@ -31,7 +31,7 @@ services:
 
   # Hardware gateway - convert Zigbee radio to MQTT messages
   zigbee2mqtt:
-    image: koenkk/zigbee2mqtt:latest
+    image: koenkk/zigbee2mqtt:2.14.3
     container_name: zigbee2mqtt
     restart: always
     ports:
