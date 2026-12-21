@@ -31,7 +31,7 @@ services:
 
   # Hardware gateway - convert Zigbee radio to MQTT messages
   zigbee2mqtt:
-    image: koenkk/zigbee2mqtt:2.14.3
+    image: koenkk/zigbee2mqtt:2.14.4
     container_name: zigbee2mqtt
     restart: always
     ports:
