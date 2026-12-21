@@ -26,8 +26,14 @@
       "automerge": true
     },
     {
+      "description": "Their patch releases only fix bugs: they merge once the CI passes.",
+      "matchPackageNames": ["eclipse-mosquitto", "koenkk/zigbee2mqtt"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
       "description": "A release can break an integration the config check cannot see: these always wait for a review.",
-      "matchPackageNames": ["homeassistant/home-assistant", "eclipse-mosquitto", "koenkk/zigbee2mqtt"],
+      "matchPackageNames": ["homeassistant/home-assistant"],
       "automerge": false
     }
   ]
