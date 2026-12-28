@@ -1,7 +1,7 @@
 services:
   # Smart home core - interface & automatisation
   homeassistant:
-    image: homeassistant/home-assistant:2026.10.4
+    image: homeassistant/home-assistant:2026.12.3
     container_name: homeassistant
     restart: always
     ports:
